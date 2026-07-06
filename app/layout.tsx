@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
-import BottomNav from "@/components/BottomNav";
+import Nav from "@/components/Nav";
 
 export const metadata: Metadata = {
   title: "Underline — 독서 기록 아카이브",
@@ -26,10 +26,12 @@ export default function RootLayout({
     <html lang="ko" className="h-full antialiased">
       <body className="min-h-full bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
         <AuthProvider>
-          <main className="mx-auto w-full max-w-md px-4 pt-6 pb-24">
-            {children}
+          <Nav />
+          <main className="md:pl-60">
+            <div className="mx-auto w-full max-w-md px-4 pt-6 pb-24 md:max-w-5xl md:px-10 md:pt-10 md:pb-16">
+              {children}
+            </div>
           </main>
-          <BottomNav />
         </AuthProvider>
       </body>
     </html>

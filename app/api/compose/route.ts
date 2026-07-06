@@ -53,9 +53,13 @@ const SCHEMA = {
 type QuoteInput = { text: string; bookTitle?: string; author?: string };
 
 export async function POST(req: NextRequest) {
-  const uid = await verifyIdToken(req.headers.get("authorization"));
-  if (!uid) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  // 로컬 모드(개인용 Electron 앱)에서는 로그인이 없으므로 토큰 검증을 건너뛴다.
+  // 웹에 공개 배포할 때는 NEXT_PUBLIC_LOCAL_MODE를 빼서 검증을 되살릴 것.
+  if (process.env.NEXT_PUBLIC_LOCAL_MODE !== "1") {
+    const uid = await verifyIdToken(req.headers.get("authorization"));
+    if (!uid) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
   }
 
   const { quotes, tone } = (await req.json()) as {
@@ -75,7 +79,8 @@ export async function POST(req: NextRequest) {
 
   const client = new OpenAI();
   const res = await client.chat.completions.create({
-    model: process.env.OPENAI_MODEL ?? "gpt-5-mini",
+    // `||`이어야 한다 — .env의 `OPENAI_MODEL=`(빈 값)도 기본값으로 떨어지도록
+    model: process.env.OPENAI_MODEL || "gpt-5-mini",
     messages: [
       { role: "system", content: SYSTEM },
       {

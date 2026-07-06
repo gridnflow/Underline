@@ -54,9 +54,9 @@ function Library() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-bold">서재</h1>
+      <h1 className="text-lg font-bold md:text-2xl">서재</h1>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 md:max-w-xl">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -86,7 +86,7 @@ function Library() {
           수집 탭에서 첫 문장을 남겨보세요.
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start xl:grid-cols-3">
           {filtered.map((q) => (
             <li
               key={q.id}
