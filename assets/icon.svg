@@ -1,35 +1,64 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#232326"/>
-      <stop offset="1" stop-color="#121214"/>
+    <radialGradient id="bg" cx="0.5" cy="0.32" r="0.95">
+      <stop offset="0" stop-color="#3b332a"/>
+      <stop offset="0.55" stop-color="#221e19"/>
+      <stop offset="1" stop-color="#121110"/>
+    </radialGradient>
+    <linearGradient id="pageL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f3ecdc"/>
+      <stop offset="0.85" stop-color="#faf5e9"/>
+      <stop offset="1" stop-color="#e3d9c2"/>
     </linearGradient>
-    <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#faf6ec"/>
-      <stop offset="1" stop-color="#efe8d8"/>
+    <linearGradient id="pageR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e3d9c2"/>
+      <stop offset="0.15" stop-color="#faf5e9"/>
+      <stop offset="1" stop-color="#f3ecdc"/>
     </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
   </defs>
 
   <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
 
-  <!-- 책 그림자 -->
-  <rect x="270" y="252" width="500" height="576" rx="40" fill="#000000" opacity="0.35" transform="translate(14 18)"/>
+  <!-- warm halo behind the book -->
+  <ellipse cx="512" cy="540" rx="330" ry="250" fill="#f59e0b" opacity="0.14" filter="url(#glow)"/>
 
-  <!-- 책 표지 -->
-  <rect x="270" y="252" width="500" height="576" rx="40" fill="url(#cover)"/>
+  <!-- drop shadow -->
+  <path d="M512 392 C446 354 342 346 252 370 L252 742 C342 718 446 726 512 762 C578 726 682 718 772 742 L772 370 C682 346 578 354 512 392 Z"
+        fill="#000" opacity="0.45" filter="url(#soft)" transform="translate(0 26)"/>
 
-  <!-- 제본된 스파인(왼쪽 접합부) -->
-  <path d="M270 292a40 40 0 0 1 40-40h18v576h-18a40 40 0 0 1-40-40z" fill="#ddd2ba"/>
-  <rect x="342" y="252" width="8" height="576" fill="#e6dcc6"/>
+  <!-- cover -->
+  <path d="M512 384 C444 344 338 336 246 362 L246 740 C338 714 444 722 512 760 C580 722 686 714 778 740 L778 362 C686 336 580 344 512 384 Z"
+        fill="#4a3826"/>
 
-  <!-- 책갈피 리본 -->
-  <path d="M636 252h84v186l-42-40-42 40z" fill="#f59e0b"/>
+  <!-- left page -->
+  <path d="M512 372 C448 336 350 328 272 350 L272 714 C350 692 448 700 512 736 Z" fill="url(#pageL)"/>
+  <!-- right page -->
+  <path d="M512 372 C576 336 674 328 752 350 L752 714 C674 692 576 700 512 736 Z" fill="url(#pageR)"/>
 
-  <!-- 표지의 흐린 글줄들 -->
-  <rect x="404" y="472" width="220" height="30" rx="15" fill="#cfc3a8"/>
-  <rect x="404" y="540" width="292" height="30" rx="15" fill="#cfc3a8"/>
+  <!-- center crease -->
+  <path d="M512 372 C 508 372 506 380 506 390 L506 718 C506 728 508 734 512 736 C516 734 518 728 518 718 L518 390 C518 380 516 372 512 372 Z" fill="#c9bda1" opacity="0.8"/>
 
-  <!-- 수집된 문장 + 밑줄 -->
-  <rect x="404" y="632" width="292" height="34" rx="17" fill="#33302a"/>
-  <rect x="404" y="700" width="292" height="24" rx="12" fill="#f59e0b"/>
+  <!-- left page text lines -->
+  <path d="M318 432 C 372 420 428 422 468 434" stroke="#cfc3a8" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <path d="M318 498 C 372 486 428 488 468 500" stroke="#cfc3a8" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <path d="M318 564 C 364 554 404 554 436 562" stroke="#cfc3a8" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <path d="M318 630 C 372 618 428 620 468 632" stroke="#cfc3a8" stroke-width="26" stroke-linecap="round" fill="none"/>
+
+  <!-- right page text lines -->
+  <path d="M556 434 C 596 422 652 420 706 432" stroke="#cfc3a8" stroke-width="26" stroke-linecap="round" fill="none"/>
+
+  <!-- the captured sentence -->
+  <path d="M556 500 C 596 488 652 486 706 498" stroke="#403a30" stroke-width="26" stroke-linecap="round" fill="none"/>
+
+  <!-- glowing underline -->
+  <path d="M552 556 C 596 542 656 540 710 552" stroke="#f59e0b" stroke-width="30" stroke-linecap="round" fill="none" filter="url(#glow)" opacity="0.9"/>
+  <path d="M552 556 C 596 542 656 540 710 552" stroke="#fbbf24" stroke-width="26" stroke-linecap="round" fill="none"/>
+
+  <path d="M556 630 C 596 618 652 616 706 628" stroke="#cfc3a8" stroke-width="26" stroke-linecap="round" fill="none"/>
 </svg>

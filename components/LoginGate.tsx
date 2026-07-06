@@ -1,10 +1,24 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { useAuth } from "@/lib/auth";
 
 export default function LoginGate({ children }: { children: ReactNode }) {
   const { user, loading, configured, signIn } = useAuth();
+  const [authError, setAuthError] = useState("");
+
+  const handleSignIn = async () => {
+    setAuthError("");
+    try {
+      await signIn();
+    } catch (err) {
+      const code =
+        err instanceof Error && "code" in err
+          ? String((err as { code: string }).code)
+          : String(err);
+      setAuthError(code);
+    }
+  };
 
   if (!configured) {
     return (
@@ -53,11 +67,30 @@ export default function LoginGate({ children }: { children: ReactNode }) {
           </p>
         </div>
         <button
-          onClick={signIn}
+          onClick={handleSignIn}
           className="rounded-full bg-zinc-900 px-6 py-3 text-sm font-semibold text-white dark:bg-white dark:text-zinc-900"
         >
           구글로 시작하기
         </button>
+        {authError && (
+          <p className="max-w-xs text-xs leading-relaxed text-red-500">
+            로그인 실패: <code>{authError}</code>
+            {authError.includes("unauthorized-domain") && (
+              <>
+                <br />
+                Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에
+                현재 도메인을 추가해주세요.
+              </>
+            )}
+            {authError.includes("operation-not-allowed") && (
+              <>
+                <br />
+                Firebase 콘솔 → Authentication → 로그인 방법에서 Google을
+                활성화해주세요.
+              </>
+            )}
+          </p>
+        )}
       </div>
     );
   }

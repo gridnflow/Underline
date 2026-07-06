@@ -114,8 +114,10 @@ async function startBundledServer() {
   serverProcess.stderr?.on("data", (d) => log("[server:err]", String(d).trim()));
   serverProcess.on("exit", (code) => log(`server exited (code ${code})`));
 
-  serverUrl = `http://127.0.0.1:${port}`;
-  await waitForServer(serverUrl);
+  // 페이지 주소는 localhost 사용 — Firebase Auth의 기본 승인 도메인에
+  // localhost는 포함되지만 127.0.0.1은 포함되지 않는다 (로그인 팝업이 즉시 닫히는 원인).
+  serverUrl = `http://localhost:${port}`;
+  await waitForServer(`http://127.0.0.1:${port}`);
   log(`server ready at ${serverUrl}`);
   return serverUrl;
 }
@@ -124,7 +126,7 @@ async function startBundledServer() {
 async function ensureServer() {
   if (serverUrl) {
     try {
-      await waitForServer(serverUrl, 3000);
+      await waitForServer(serverUrl.replace("localhost", "127.0.0.1"), 3000);
       return serverUrl;
     } catch {
       log("server unreachable, restarting");
@@ -164,7 +166,9 @@ async function createWindow() {
     log("renderer gone:", JSON.stringify(details));
   });
 
+  // 세션 전체에 적용해야 로그인 팝업의 첫 요청부터 Chrome UA로 나간다
   const ua = chromeUserAgent(win);
+  win.webContents.session.setUserAgent(ua);
   win.webContents.setUserAgent(ua);
 
   // 구글 로그인 팝업은 허용, 그 외 외부 링크는 기본 브라우저로
