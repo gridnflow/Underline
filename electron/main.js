@@ -13,6 +13,12 @@ let logStream = null;
 
 // 두 번째 실행은 새 인스턴스를 띄우지 않고 기존 창을 앞으로 가져온다
 if (!app.requestSingleInstanceLock()) {
+  try {
+    fs.appendFileSync(
+      path.join(app.getPath("logs"), "main.log"),
+      `[${new Date().toISOString()}] duplicate launch: another instance holds the lock, quitting\n`,
+    );
+  } catch {}
   app.quit();
 }
 app.on("second-instance", () => {
@@ -153,6 +159,11 @@ async function createWindow() {
     if (mainWindow === win) mainWindow = null;
   });
 
+  // 렌더러/자식 프로세스 비정상 종료를 로그로 남긴다
+  win.webContents.on("render-process-gone", (_e, details) => {
+    log("renderer gone:", JSON.stringify(details));
+  });
+
   const ua = chromeUserAgent(win);
   win.webContents.setUserAgent(ua);
 
@@ -213,7 +224,20 @@ async function createWindow() {
   }
 }
 
-app.whenReady().then(createWindow);
+process.on("uncaughtException", (err) => {
+  log("uncaughtException:", err?.stack || String(err));
+});
+
+app.on("child-process-gone", (_e, details) => {
+  log("child process gone:", JSON.stringify(details));
+});
+
+app.whenReady().then(() => {
+  log(
+    `app ready v${app.getVersion()} packaged=${app.isPackaged} exe=${app.getPath("exe")}`,
+  );
+  createWindow();
+});
 
 app.on("activate", () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
