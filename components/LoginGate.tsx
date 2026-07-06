@@ -4,7 +4,37 @@ import { ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
 
 export default function LoginGate({ children }: { children: ReactNode }) {
-  const { user, loading, signIn } = useAuth();
+  const { user, loading, configured, signIn } = useAuth();
+
+  if (!configured) {
+    return (
+      <div className="flex flex-col items-center gap-5 py-20 text-center">
+        <p className="text-3xl">🔧</p>
+        <h1 className="text-xl font-bold">셋업이 필요해요</h1>
+        <div className="max-w-sm rounded-2xl border border-zinc-200 bg-white p-5 text-left text-sm leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+          <p className="font-semibold text-zinc-900 dark:text-white">
+            .env.local에 키를 채우고 다시 빌드해주세요:
+          </p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5">
+            <li>
+              Firebase 콘솔에서 프로젝트 생성 → 웹 앱 등록 →{" "}
+              <code className="text-xs">NEXT_PUBLIC_FIREBASE_*</code> 값 복사
+            </li>
+            <li>
+              OpenAI API 키 발급 →{" "}
+              <code className="text-xs">OPENAI_API_KEY</code>
+            </li>
+            <li>
+              <code className="text-xs">npm run electron:build</code> 후 앱 교체
+            </li>
+          </ol>
+          <p className="mt-3 text-xs text-zinc-400">
+            자세한 순서는 README.md에 있습니다.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return <p className="py-24 text-center text-sm text-zinc-400">불러오는 중…</p>;
