@@ -1,17 +1,17 @@
 const { app, BrowserWindow, shell, utilityProcess } = require("electron");
 const fs = require("fs");
 const http = require("http");
+const net = require("net");
 const path = require("path");
 
 const DEV_URL = "http://localhost:3000";
-const PROD_PORT = 41733;
-const PROD_URL = `http://127.0.0.1:${PROD_PORT}`;
 
 let serverProcess = null;
+let serverUrl = null;
 let mainWindow = null;
+let logStream = null;
 
 // 두 번째 실행은 새 인스턴스를 띄우지 않고 기존 창을 앞으로 가져온다
-// (포트 경합으로 죽은 서버를 바라보는 창이 생기는 것을 방지)
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
@@ -21,6 +21,23 @@ app.on("second-instance", () => {
     mainWindow.focus();
   }
 });
+
+/** ~/Library/Logs/Underline/main.log 에 진단 로그를 남긴다 */
+function log(...args) {
+  const line = `[${new Date().toISOString()}] ${args.join(" ")}\n`;
+  try {
+    if (!logStream) {
+      const dir = app.getPath("logs");
+      fs.mkdirSync(dir, { recursive: true });
+      logStream = fs.createWriteStream(path.join(dir, "main.log"), {
+        flags: "a",
+      });
+    }
+    logStream.write(line);
+  } catch {
+    // 로깅 실패는 무시
+  }
+}
 
 /** .env.local 을 파싱해 내장 Next 서버에 넘길 환경변수로 만든다 */
 function parseEnvFile(filePath) {
@@ -36,12 +53,27 @@ function parseEnvFile(filePath) {
   return env;
 }
 
+/** 비어 있는 포트를 OS에서 할당받는다 (고정 포트 충돌 방지) */
+function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.once("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const { port } = srv.address();
+      srv.close(() => resolve(port));
+    });
+  });
+}
+
 function waitForServer(url, timeoutMs = 20000) {
   const started = Date.now();
   return new Promise((resolve, reject) => {
     const poll = () => {
       http
-        .get(url, () => resolve())
+        .get(url, (res) => {
+          res.resume();
+          resolve();
+        })
         .on("error", () => {
           if (Date.now() - started > timeoutMs) {
             reject(new Error("Next server did not start in time"));
@@ -57,18 +89,43 @@ function waitForServer(url, timeoutMs = 20000) {
 /** 패키징된 앱에서 번들된 Next standalone 서버를 Electron 내장 Node로 실행 */
 async function startBundledServer() {
   const serverDir = path.join(process.resourcesPath, "app-server");
+  const port = await getFreePort();
   const env = {
     ...process.env,
     ...parseEnvFile(path.join(serverDir, ".env.local")),
-    PORT: String(PROD_PORT),
+    PORT: String(port),
     HOSTNAME: "127.0.0.1",
     NODE_ENV: "production",
   };
+
+  log(`starting server on port ${port} (dir: ${serverDir})`);
   serverProcess = utilityProcess.fork(path.join(serverDir, "server.js"), [], {
     cwd: serverDir,
     env,
+    stdio: ["ignore", "pipe", "pipe"],
   });
-  await waitForServer(PROD_URL);
+  serverProcess.stdout?.on("data", (d) => log("[server]", String(d).trim()));
+  serverProcess.stderr?.on("data", (d) => log("[server:err]", String(d).trim()));
+  serverProcess.on("exit", (code) => log(`server exited (code ${code})`));
+
+  serverUrl = `http://127.0.0.1:${port}`;
+  await waitForServer(serverUrl);
+  log(`server ready at ${serverUrl}`);
+  return serverUrl;
+}
+
+/** 서버가 죽어 있으면 되살린다 */
+async function ensureServer() {
+  if (serverUrl) {
+    try {
+      await waitForServer(serverUrl, 3000);
+      return serverUrl;
+    } catch {
+      log("server unreachable, restarting");
+    }
+  }
+  serverProcess?.kill();
+  return startBundledServer();
 }
 
 function chromeUserAgent(win) {
@@ -77,16 +134,6 @@ function chromeUserAgent(win) {
     .getUserAgent()
     .replace(/\sElectron\/[\d.]+/, "")
     .replace(new RegExp(`\\s${app.getName()}\\/[\\d.]+`), "");
-}
-
-/** 서버가 죽어 있으면 되살린다 */
-async function ensureServer() {
-  try {
-    await waitForServer(PROD_URL, 3000);
-  } catch {
-    serverProcess?.kill();
-    await startBundledServer();
-  }
 }
 
 async function createWindow() {
@@ -100,6 +147,10 @@ async function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
     },
+  });
+  mainWindow = win;
+  win.on("closed", () => {
+    if (mainWindow === win) mainWindow = null;
   });
 
   const ua = chromeUserAgent(win);
@@ -129,34 +180,36 @@ async function createWindow() {
     child.webContents.setUserAgent(ua);
   });
 
-  mainWindow = win;
-  win.on("closed", () => {
-    if (mainWindow === win) mainWindow = null;
-  });
-
-  // 로드 실패(서버가 죽었거나 아직 준비 전) 시 서버를 살리고 재시도
-  if (app.isPackaged) {
-    let retries = 0;
-    win.webContents.on("did-fail-load", async () => {
-      if (retries++ >= 5) return;
-      await ensureServer().catch(() => {});
-      setTimeout(() => win.loadURL(PROD_URL), 500);
-    });
+  if (!app.isPackaged) {
+    await win.loadURL(DEV_URL);
+    return;
   }
 
-  if (app.isPackaged) {
+  // 로드 실패(서버가 죽었거나 아직 준비 전) 시 서버를 살리고 재시도
+  let retries = 0;
+  win.webContents.on("did-fail-load", async (_e, code, desc, url) => {
+    log(`did-fail-load (${code} ${desc}) url=${url} retry=${retries}`);
+    if (retries++ >= 5 || win.isDestroyed()) return;
     try {
-      await startBundledServer();
-      await win.loadURL(PROD_URL);
+      const target = await ensureServer();
+      setTimeout(() => {
+        if (!win.isDestroyed()) win.loadURL(target);
+      }, 500);
     } catch (err) {
-      await win.loadURL(
-        `data:text/html;charset=utf-8,${encodeURIComponent(
-          `<body style="font-family:sans-serif;padding:40px"><h3>서버 시작 실패</h3><pre>${String(err)}</pre></body>`,
-        )}`,
-      );
+      log("recovery failed:", String(err));
     }
-  } else {
-    await win.loadURL(DEV_URL);
+  });
+
+  try {
+    const url = await startBundledServer();
+    await win.loadURL(url);
+  } catch (err) {
+    log("startup failed:", String(err));
+    await win.loadURL(
+      `data:text/html;charset=utf-8,${encodeURIComponent(
+        `<body style="font-family:sans-serif;padding:40px"><h3>서버 시작 실패</h3><pre>${String(err)}</pre><p>로그: ~/Library/Logs/Underline/main.log</p></body>`,
+      )}`,
+    );
   }
 }
 
