@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Electron 패키징 산출물 및 CommonJS 스크립트
+    "dist/**",
+    "electron/**",
+    "scripts/**",
   ]),
 ]);
 
