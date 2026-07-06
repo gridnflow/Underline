@@ -25,8 +25,8 @@ export default function LoginGate({ children }: { children: ReactNode }) {
       <div className="flex flex-col items-center gap-5 py-20 text-center">
         <p className="text-3xl">🔧</p>
         <h1 className="text-xl font-bold">셋업이 필요해요</h1>
-        <div className="max-w-sm rounded-2xl border border-zinc-200 bg-white p-5 text-left text-sm leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-          <p className="font-semibold text-zinc-900 dark:text-white">
+        <div className="max-w-sm rounded-2xl border border-line bg-surface p-5 text-left text-sm leading-relaxed text-muted">
+          <p className="font-semibold text-foreground">
             .env.local에 키를 채우고 다시 빌드해주세요:
           </p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
@@ -42,7 +42,7 @@ export default function LoginGate({ children }: { children: ReactNode }) {
               <code className="text-xs">npm run electron:build</code> 후 앱 교체
             </li>
           </ol>
-          <p className="mt-3 text-xs text-zinc-400">
+          <p className="mt-3 text-xs text-faint">
             자세한 순서는 README.md에 있습니다.
           </p>
         </div>
@@ -51,7 +51,7 @@ export default function LoginGate({ children }: { children: ReactNode }) {
   }
 
   if (loading) {
-    return <p className="py-24 text-center text-sm text-zinc-400">불러오는 중…</p>;
+    return <p className="py-24 text-center text-sm text-faint">불러오는 중…</p>;
   }
 
   if (!user) {
@@ -59,8 +59,8 @@ export default function LoginGate({ children }: { children: ReactNode }) {
       <div className="flex flex-col items-center gap-6 py-24 text-center">
         <div>
           <p className="text-3xl">📖</p>
-          <h1 className="mt-3 text-xl font-bold">Underline</h1>
-          <p className="mt-2 text-sm text-zinc-500">
+          <h1 className="font-cute mt-3 text-2xl">Underline</h1>
+          <p className="mt-2 text-sm text-muted">
             책에서 만난 문장을 모으고,
             <br />
             인스타그램 카드 문구로 만들어보세요.
@@ -68,7 +68,7 @@ export default function LoginGate({ children }: { children: ReactNode }) {
         </div>
         <button
           onClick={handleSignIn}
-          className="rounded-full bg-zinc-900 px-6 py-3 text-sm font-semibold text-white dark:bg-white dark:text-zinc-900"
+          className="rounded-full bg-accent px-7 py-3 text-sm font-bold text-[#211a10]"
         >
           구글로 시작하기
         </button>

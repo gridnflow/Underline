@@ -13,6 +13,9 @@ const RANGES = [
   { label: "최근 30일", days: 30 },
 ];
 
+const selectCls =
+  "flex-1 rounded-xl border border-line bg-background p-2.5 text-sm outline-none";
+
 function variantToClipboard(v: CardVariant): string {
   return [
     v.hook,
@@ -119,10 +122,18 @@ function Studio() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-bold md:text-2xl">스튜디오</h1>
+    <div className="flex flex-col gap-6">
+      <header>
+        <h1 className="font-cute text-2xl tracking-tight md:text-3xl">
+          스튜디오
+        </h1>
+        <div className="mt-2 h-1 w-12 rounded-full bg-accent" />
+        <p className="mt-3 text-sm text-muted">
+          모아둔 문장을 인스타그램 카드 문구로 엮어드립니다.
+        </p>
+      </header>
 
-      <div className="flex flex-col gap-2 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm md:max-w-2xl">
         <div className="flex gap-2">
           <select
             value={days}
@@ -131,7 +142,7 @@ function Studio() {
               setDays(d);
               setSince(d ? Date.now() - d * 86400_000 : 0);
             }}
-            className="flex-1 rounded-xl border border-zinc-200 bg-white p-2.5 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+            className={selectCls}
           >
             {RANGES.map((r) => (
               <option key={r.days} value={r.days}>
@@ -142,7 +153,7 @@ function Studio() {
           <select
             value={bookFilter}
             onChange={(e) => setBookFilter(e.target.value)}
-            className="flex-1 rounded-xl border border-zinc-200 bg-white p-2.5 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+            className={selectCls}
           >
             <option value="">모든 책</option>
             {bookTitles.map((t) => (
@@ -152,80 +163,86 @@ function Studio() {
             ))}
           </select>
         </div>
+
         <div className="flex flex-wrap gap-1.5">
           {TONES.map((t) => (
             <button
               key={t}
               onClick={() => setTone(t)}
-              className={`rounded-full px-3 py-1.5 text-xs ${
+              className={`rounded-full px-3.5 py-1.5 text-xs transition-colors ${
                 tone === t
-                  ? "bg-zinc-900 font-semibold text-white dark:bg-white dark:text-zinc-900"
-                  : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800"
+                  ? "bg-accent font-bold text-[#211a10]"
+                  : "bg-foreground/5 text-muted hover:bg-foreground/10"
               }`}
             >
               {t}
             </button>
           ))}
         </div>
+
         <button
           onClick={generate}
           disabled={generating || selected.length === 0}
-          className="mt-1 rounded-xl bg-zinc-900 py-3 text-sm font-semibold text-white disabled:opacity-40 dark:bg-white dark:text-zinc-900"
+          className="rounded-xl bg-accent py-3.5 text-sm font-bold text-[#211a10] shadow-sm transition-opacity hover:opacity-90 disabled:opacity-35"
         >
           {generating
             ? "문구 만드는 중… (30초 정도 걸려요)"
             : `문장 ${selected.length}개로 카드 문구 만들기`}
         </button>
         {selected.length === 0 && (
-          <p className="text-center text-xs text-zinc-400">
+          <p className="text-center text-xs text-faint">
             선택한 조건에 해당하는 문장이 없어요.
           </p>
         )}
       </div>
 
-      {error && <p className="text-center text-sm text-red-500">{error}</p>}
+      {error && <p className="text-center text-sm text-red-400">{error}</p>}
 
       {themes && themes.length > 0 && (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           {themes.map((theme, ti) => (
-            <section key={ti} className="flex flex-col gap-2">
-              <h2 className="text-sm font-bold text-zinc-500">
-                # {theme.title}
+            <section key={ti} className="flex flex-col gap-3">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-muted">
+                <span className="h-px w-5 bg-accent" />
+                {theme.title}
               </h2>
-              <div className="flex flex-col gap-2 md:grid md:grid-cols-2 md:items-start md:gap-3">
+              <div className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start md:gap-4">
                 {theme.variants.map((v, vi) => {
-                const key = `${ti}-${vi}`;
-                return (
-                  <article
-                    key={key}
-                    className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
-                  >
-                    <p className="text-sm font-semibold">{v.hook}</p>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-                      &ldquo;{v.quote}&rdquo;
-                    </p>
-                    <p className="mt-1 text-xs text-zinc-400">— {v.source}</p>
-                    <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
-                      {v.comment}
-                    </p>
-                    <p className="mt-2 text-xs text-zinc-400">
-                      {v.hashtags.join(" ")}
-                    </p>
-                    <button
-                      onClick={() => copy(v, key)}
-                      className="mt-3 w-full rounded-lg bg-zinc-100 py-2 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                  const key = `${ti}-${vi}`;
+                  return (
+                    <article
+                      key={key}
+                      className="flex flex-col rounded-2xl border border-line bg-surface p-6 shadow-sm"
                     >
-                      {copied === key ? "복사됐어요 ✓" : "전체 복사"}
-                    </button>
-                  </article>
-                );
+                      <p className="font-cute text-xl leading-snug">
+                        {v.hook}
+                      </p>
+                      <p className="quote-serif mt-4 text-[17px] leading-relaxed whitespace-pre-wrap text-foreground/85 italic">
+                        &ldquo;{v.quote}&rdquo;
+                      </p>
+                      <p className="mt-2 text-xs text-muted">— {v.source}</p>
+                      <div className="my-4 h-px w-10 bg-accent/70" />
+                      <p className="text-sm leading-relaxed text-foreground/80">
+                        {v.comment}
+                      </p>
+                      <p className="mt-3 text-xs leading-relaxed text-accent/80">
+                        {v.hashtags.join(" ")}
+                      </p>
+                      <button
+                        onClick={() => copy(v, key)}
+                        className="mt-4 rounded-lg border border-line py-2 text-xs font-semibold text-muted transition-colors hover:border-accent hover:text-accent"
+                      >
+                        {copied === key ? "복사됐어요 ✓" : "전체 복사"}
+                      </button>
+                    </article>
+                  );
                 })}
               </div>
             </section>
           ))}
           <button
             onClick={keepDraft}
-            className="rounded-xl border border-zinc-300 py-3 text-sm font-semibold text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+            className="rounded-xl border border-line py-3 text-sm font-semibold text-muted transition-colors hover:border-accent hover:text-accent md:max-w-2xl"
           >
             이 결과 보관하기
           </button>
@@ -233,33 +250,36 @@ function Studio() {
       )}
 
       {drafts.length > 0 && (
-        <section className="mt-2 flex flex-col gap-2">
-          <h2 className="text-sm font-bold text-zinc-500">보관함</h2>
+        <section className="mt-2 flex flex-col gap-3">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-muted">
+            <span className="h-px w-5 bg-accent" />
+            보관함
+          </h2>
           {drafts.map((d) => (
             <details
               key={d.id}
-              className="rounded-2xl border border-zinc-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+              className="rounded-2xl border border-line bg-surface p-5 text-sm md:max-w-2xl"
             >
-              <summary className="cursor-pointer text-zinc-600 dark:text-zinc-300">
+              <summary className="cursor-pointer text-muted">
                 {new Date(d.createdAt).toLocaleDateString("ko-KR")} ·{" "}
                 {d.themes.map((t) => t.title).join(", ")}
               </summary>
-              <div className="mt-3 flex flex-col gap-3">
+              <div className="mt-4 flex flex-col gap-4">
                 {d.themes.flatMap((t, ti) =>
                   t.variants.map((v, vi) => (
                     <div
                       key={`${ti}-${vi}`}
-                      className="border-t border-zinc-100 pt-3 dark:border-zinc-800"
+                      className="border-t border-line pt-4"
                     >
-                      <p className="font-semibold">{v.hook}</p>
-                      <p className="mt-1 text-zinc-500">
+                      <p className="quote-serif font-bold">{v.hook}</p>
+                      <p className="quote-serif mt-1 text-muted italic">
                         &ldquo;{v.quote}&rdquo; — {v.source}
                       </p>
                       <button
                         onClick={() =>
                           navigator.clipboard.writeText(variantToClipboard(v))
                         }
-                        className="mt-2 text-xs font-semibold text-zinc-400"
+                        className="mt-2 text-xs font-semibold text-accent/80"
                       >
                         복사
                       </button>
@@ -268,7 +288,7 @@ function Studio() {
                 )}
                 <button
                   onClick={() => removeDraft(d.id)}
-                  className="text-left text-xs text-red-400"
+                  className="text-left text-xs text-red-400/80"
                 >
                   보관함에서 삭제
                 </button>

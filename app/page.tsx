@@ -6,6 +6,9 @@ import { useAuth } from "@/lib/auth";
 import { addBook, addQuote, listBooks } from "@/lib/db";
 import { Book } from "@/lib/types";
 
+const inputCls =
+  "rounded-xl border border-line bg-background p-3 text-sm outline-none transition-colors focus:border-accent";
+
 export default function CapturePage() {
   return (
     <LoginGate>
@@ -59,7 +62,7 @@ function CaptureForm() {
       });
       setText("");
       setPage("");
-      setMessage("저장했어요 ✓");
+      setMessage("서재에 저장했어요 ✓");
     } catch {
       setMessage("저장에 실패했어요. 다시 시도해주세요.");
     } finally {
@@ -68,27 +71,41 @@ function CaptureForm() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex items-center justify-between">
-        <h1 className="text-lg font-bold md:text-2xl">문장 수집</h1>
+    <div className="flex flex-col gap-6">
+      <header className="flex items-end justify-between">
+        <div>
+          <h1 className="font-cute text-2xl tracking-tight md:text-3xl">
+            문장 수집
+          </h1>
+          <div className="mt-2 h-1 w-12 rounded-full bg-accent" />
+          <p className="mt-3 text-sm text-muted">
+            오늘 책에서 만난 문장을 옮겨 적어보세요.
+          </p>
+        </div>
         {!localMode && (
-          <button onClick={signOut} className="text-xs text-zinc-400">
+          <button onClick={signOut} className="text-xs text-faint">
             로그아웃
           </button>
         )}
       </header>
 
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_320px] lg:items-start lg:gap-6">
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="책에서 만난 문장을 입력하거나 붙여넣으세요"
-          rows={8}
-          autoFocus
-          className="w-full resize-y rounded-xl border border-zinc-200 bg-white p-4 text-sm leading-relaxed outline-none focus:border-zinc-400 lg:min-h-[420px] dark:border-zinc-800 dark:bg-zinc-900"
-        />
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[1fr_320px] lg:items-start lg:gap-8">
+        <div className="rounded-2xl border border-line bg-surface p-1.5 shadow-sm">
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="“밑줄 치고 싶던 그 문장…”"
+            rows={10}
+            autoFocus
+            className="quote-serif w-full resize-y rounded-xl bg-transparent p-5 text-[18px] leading-relaxed outline-none placeholder:text-faint lg:min-h-[400px]"
+          />
+        </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm">
+          <p className="text-xs font-semibold tracking-widest text-faint uppercase">
+            기록 정보
+          </p>
+
           <div className="flex gap-2">
             <select
               value={showNewBook ? "__new__" : bookId}
@@ -99,7 +116,7 @@ function CaptureForm() {
                   setBookId(e.target.value);
                 }
               }}
-              className="min-w-0 flex-1 rounded-xl border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+              className={`min-w-0 flex-1 ${inputCls}`}
             >
               <option value="">책 선택 안 함</option>
               {books.map((b) => (
@@ -114,7 +131,7 @@ function CaptureForm() {
               value={page}
               onChange={(e) => setPage(e.target.value)}
               placeholder="p."
-              className="w-20 rounded-xl border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+              className={`w-16 ${inputCls}`}
             />
           </div>
 
@@ -124,13 +141,13 @@ function CaptureForm() {
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="책 제목"
-                className="rounded-xl border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+                className={inputCls}
               />
               <input
                 value={newAuthor}
                 onChange={(e) => setNewAuthor(e.target.value)}
                 placeholder="저자"
-                className="rounded-xl border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+                className={inputCls}
               />
             </div>
           )}
@@ -140,13 +157,13 @@ function CaptureForm() {
             disabled={
               saving || !text.trim() || (showNewBook && !newTitle.trim())
             }
-            className="rounded-xl bg-zinc-900 py-3.5 text-sm font-semibold text-white disabled:opacity-40 dark:bg-white dark:text-zinc-900"
+            className="rounded-xl bg-accent py-3.5 text-sm font-bold text-[#211a10] shadow-sm transition-opacity hover:opacity-90 disabled:opacity-35"
           >
-            {saving ? "저장 중…" : "저장하기"}
+            {saving ? "저장 중…" : "서재에 저장"}
           </button>
 
           {message && (
-            <p className="text-center text-sm text-zinc-500">{message}</p>
+            <p className="text-center text-sm text-muted">{message}</p>
           )}
         </div>
       </div>

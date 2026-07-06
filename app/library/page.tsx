@@ -53,20 +53,28 @@ function Library() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-bold md:text-2xl">서재</h1>
+    <div className="flex flex-col gap-6">
+      <header>
+        <h1 className="font-cute text-2xl tracking-tight md:text-3xl">
+          서재
+        </h1>
+        <div className="mt-2 h-1 w-12 rounded-full bg-accent" />
+        <p className="mt-3 text-sm text-muted">
+          지금까지 모은 문장 {quotes.length}개
+        </p>
+      </header>
 
       <div className="flex gap-2 md:max-w-xl">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="문장 검색"
-          className="flex-1 rounded-xl border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+          className="flex-1 rounded-xl border border-line bg-surface p-3 text-sm outline-none transition-colors focus:border-accent"
         />
         <select
           value={bookFilter}
           onChange={(e) => setBookFilter(e.target.value)}
-          className="max-w-[40%] rounded-xl border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+          className="max-w-[40%] rounded-xl border border-line bg-surface p-3 text-sm outline-none"
         >
           <option value="">모든 책</option>
           {bookTitles.map((t) => (
@@ -78,32 +86,49 @@ function Library() {
       </div>
 
       {loading ? (
-        <p className="py-16 text-center text-sm text-zinc-400">불러오는 중…</p>
+        <p className="py-16 text-center text-sm text-faint">불러오는 중…</p>
       ) : filtered.length === 0 ? (
-        <p className="py-16 text-center text-sm text-zinc-400">
-          아직 저장된 문장이 없어요.
-          <br />
-          수집 탭에서 첫 문장을 남겨보세요.
-        </p>
+        <div className="rounded-2xl border border-dashed border-line py-16 text-center">
+          <p className="text-2xl">📖</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            아직 저장된 문장이 없어요.
+            <br />
+            수집 탭에서 첫 문장을 남겨보세요.
+          </p>
+        </div>
       ) : (
-        <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start xl:grid-cols-3">
+        <ul className="flex flex-col gap-4 md:grid md:grid-cols-2 md:items-start xl:grid-cols-3">
           {filtered.map((q) => (
             <li
               key={q.id}
-              className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+              className="group relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-sm transition-shadow hover:shadow-md"
             >
-              <p className="whitespace-pre-wrap text-sm leading-relaxed">
+              <span className="quote-serif pointer-events-none absolute -top-1 right-3 text-6xl leading-none text-accent/15 select-none">
+                &rdquo;
+              </span>
+              <p className="quote-serif text-[18px] leading-relaxed whitespace-pre-wrap">
                 {q.text}
               </p>
-              <div className="mt-3 flex items-center justify-between text-xs text-zinc-400">
-                <span>
-                  {q.bookTitle
-                    ? `${q.author ? `${q.author}, ` : ""}《${q.bookTitle}》${q.page ? ` p.${q.page}` : ""}`
-                    : new Date(q.createdAt).toLocaleDateString("ko-KR")}
-                </span>
-                <button onClick={() => remove(q.id)} className="text-zinc-400">
-                  삭제
-                </button>
+              <div className="mt-4 border-t border-line pt-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-muted">
+                    {q.bookTitle ? (
+                      <>
+                        {q.author && `${q.author}, `}
+                        <span className="quote-serif">《{q.bookTitle}》</span>
+                        {q.page && ` · p.${q.page}`}
+                      </>
+                    ) : (
+                      new Date(q.createdAt).toLocaleDateString("ko-KR")
+                    )}
+                  </span>
+                  <button
+                    onClick={() => remove(q.id)}
+                    className="text-faint opacity-0 transition-opacity group-hover:opacity-100 hover:text-red-400"
+                  >
+                    삭제
+                  </button>
+                </div>
               </div>
             </li>
           ))}
