@@ -8,6 +8,19 @@ const PROD_PORT = 41733;
 const PROD_URL = `http://127.0.0.1:${PROD_PORT}`;
 
 let serverProcess = null;
+let mainWindow = null;
+
+// 두 번째 실행은 새 인스턴스를 띄우지 않고 기존 창을 앞으로 가져온다
+// (포트 경합으로 죽은 서버를 바라보는 창이 생기는 것을 방지)
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+}
+app.on("second-instance", () => {
+  if (mainWindow) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  }
+});
 
 /** .env.local 을 파싱해 내장 Next 서버에 넘길 환경변수로 만든다 */
 function parseEnvFile(filePath) {
@@ -66,6 +79,16 @@ function chromeUserAgent(win) {
     .replace(new RegExp(`\\s${app.getName()}\\/[\\d.]+`), "");
 }
 
+/** 서버가 죽어 있으면 되살린다 */
+async function ensureServer() {
+  try {
+    await waitForServer(PROD_URL, 3000);
+  } catch {
+    serverProcess?.kill();
+    await startBundledServer();
+  }
+}
+
 async function createWindow() {
   const win = new BrowserWindow({
     width: 1100,
@@ -105,6 +128,21 @@ async function createWindow() {
   win.webContents.on("did-create-window", (child) => {
     child.webContents.setUserAgent(ua);
   });
+
+  mainWindow = win;
+  win.on("closed", () => {
+    if (mainWindow === win) mainWindow = null;
+  });
+
+  // 로드 실패(서버가 죽었거나 아직 준비 전) 시 서버를 살리고 재시도
+  if (app.isPackaged) {
+    let retries = 0;
+    win.webContents.on("did-fail-load", async () => {
+      if (retries++ >= 5) return;
+      await ensureServer().catch(() => {});
+      setTimeout(() => win.loadURL(PROD_URL), 500);
+    });
+  }
 
   if (app.isPackaged) {
     try {
