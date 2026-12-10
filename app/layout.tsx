@@ -1,21 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Gaegu, Jua } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
 import Nav from "@/components/Nav";
-
-// 귀여운 한글 폰트 — 제목: 주아체, 문장(필사): 개구체 손글씨
-const jua = Jua({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-jua",
-});
-
-const gaegu = Gaegu({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-gaegu",
-});
 
 export const metadata: Metadata = {
   title: "Underline — 독서 기록 아카이브",
@@ -25,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#161210",
+  themeColor: "#0D0D0D",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -37,10 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="ko"
-      className={`${jua.variable} ${gaegu.variable} h-full antialiased`}
-    >
+    <html lang="ko" className="h-full antialiased">
       <body className="min-h-full bg-background text-foreground">
         <AuthProvider>
           <Nav />

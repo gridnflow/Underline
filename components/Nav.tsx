@@ -26,7 +26,7 @@ export default function Nav() {
             className="rounded-xl shadow-sm"
           />
           <div>
-            <p className="font-cute text-xl leading-tight tracking-tight">
+            <p className="font-bold text-xl leading-tight tracking-tight">
               Underline
             </p>
             <p className="text-[11px] tracking-wide text-faint">
@@ -60,7 +60,7 @@ export default function Nav() {
 
         <div className="mt-auto px-2">
           <div className="h-px w-10 bg-accent/60" />
-          <p className="quote-serif mt-3 text-[15px] leading-relaxed text-muted italic">
+          <p className="mt-3 text-[15px] leading-relaxed text-muted italic">
             &ldquo;밑줄 친 문장이
             <br />
             당신의 서재가 됩니다.&rdquo;

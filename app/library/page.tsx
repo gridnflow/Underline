@@ -55,10 +55,10 @@ function Library() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <h1 className="font-cute text-2xl tracking-tight md:text-3xl">
+        <h1 className="font-bold text-2xl tracking-tight md:text-3xl">
           서재
         </h1>
-        <div className="mt-2 h-1 w-12 rounded-full bg-accent" />
+        <div className="mt-2 h-1 w-16 rounded-full bg-gradient-to-r from-plum via-ocean to-mint" />
         <p className="mt-3 text-sm text-muted">
           지금까지 모은 문장 {quotes.length}개
         </p>
@@ -103,10 +103,10 @@ function Library() {
               key={q.id}
               className="group relative overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-sm transition-shadow hover:shadow-md"
             >
-              <span className="quote-serif pointer-events-none absolute -top-1 right-3 text-6xl leading-none text-accent/15 select-none">
+              <span className="pointer-events-none absolute -top-1 right-3 text-6xl leading-none text-accent/15 select-none">
                 &rdquo;
               </span>
-              <p className="quote-serif text-[18px] leading-relaxed whitespace-pre-wrap">
+              <p className="text-[18px] leading-relaxed whitespace-pre-wrap">
                 {q.text}
               </p>
               <div className="mt-4 border-t border-line pt-3">
@@ -115,7 +115,7 @@ function Library() {
                     {q.bookTitle ? (
                       <>
                         {q.author && `${q.author}, `}
-                        <span className="quote-serif">《{q.bookTitle}》</span>
+                        <span>《{q.bookTitle}》</span>
                         {q.page && ` · p.${q.page}`}
                       </>
                     ) : (

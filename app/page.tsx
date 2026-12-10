@@ -74,10 +74,10 @@ function CaptureForm() {
     <div className="flex flex-col gap-6">
       <header className="flex items-end justify-between">
         <div>
-          <h1 className="font-cute text-2xl tracking-tight md:text-3xl">
+          <h1 className="font-bold text-2xl tracking-tight md:text-3xl">
             문장 수집
           </h1>
-          <div className="mt-2 h-1 w-12 rounded-full bg-accent" />
+          <div className="mt-2 h-1 w-16 rounded-full bg-gradient-to-r from-plum via-ocean to-mint" />
           <p className="mt-3 text-sm text-muted">
             오늘 책에서 만난 문장을 옮겨 적어보세요.
           </p>
@@ -97,7 +97,7 @@ function CaptureForm() {
             placeholder="“밑줄 치고 싶던 그 문장…”"
             rows={10}
             autoFocus
-            className="quote-serif w-full resize-y rounded-xl bg-transparent p-5 text-[18px] leading-relaxed outline-none placeholder:text-faint lg:min-h-[400px]"
+            className="w-full resize-y rounded-xl bg-transparent p-5 text-[18px] leading-relaxed outline-none placeholder:text-faint lg:min-h-[400px]"
           />
         </div>
 
@@ -157,7 +157,7 @@ function CaptureForm() {
             disabled={
               saving || !text.trim() || (showNewBook && !newTitle.trim())
             }
-            className="rounded-xl bg-accent py-3.5 text-sm font-bold text-[#211a10] shadow-sm transition-opacity hover:opacity-90 disabled:opacity-35"
+            className="rounded-xl bg-accent py-3.5 text-sm font-bold text-background shadow-sm transition-opacity hover:opacity-90 disabled:opacity-35"
           >
             {saving ? "저장 중…" : "서재에 저장"}
           </button>

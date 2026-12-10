@@ -59,7 +59,7 @@ export default function LoginGate({ children }: { children: ReactNode }) {
       <div className="flex flex-col items-center gap-6 py-24 text-center">
         <div>
           <p className="text-3xl">📖</p>
-          <h1 className="font-cute mt-3 text-2xl">Underline</h1>
+          <h1 className="font-bold mt-3 text-2xl">Underline</h1>
           <p className="mt-2 text-sm text-muted">
             책에서 만난 문장을 모으고,
             <br />
@@ -68,7 +68,7 @@ export default function LoginGate({ children }: { children: ReactNode }) {
         </div>
         <button
           onClick={handleSignIn}
-          className="rounded-full bg-accent px-7 py-3 text-sm font-bold text-[#211a10]"
+          className="rounded-full bg-accent px-7 py-3 text-sm font-bold text-background"
         >
           구글로 시작하기
         </button>

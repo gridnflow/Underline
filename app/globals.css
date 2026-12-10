@@ -1,24 +1,29 @@
 @import "tailwindcss";
 
 /* ── Underline 디자인 토큰 ─────────────────────────
-   아이콘과 같은 무드: 따뜻한 다크 브라운 + 크림 종이 + 앰버 밑줄 */
+   아이콘과 같은 무드: 딥 블랙 + 민트 네온 밑줄, 보라·오션 포인트
+   팔레트: #BF69B1 · #165F8C · #3BD9AC · #30F2AB · #0D0D0D */
 :root {
-  --background: #f6f1e7; /* 크림 종이 */
-  --foreground: #2b241c;
-  --surface: #fffcf5;
-  --line: #e6dcc9;
-  --muted: #8f8571;
-  --faint: #b5aa93;
+  --background: #f2f7f4; /* 민트 톤 오프화이트 */
+  --foreground: #101613;
+  --surface: #ffffff;
+  --line: #d8e4dd;
+  --muted: #5e6f66;
+  --faint: #9db0a6;
+  --accent: #0e8f68; /* 라이트 모드용 딥 민트 (대비 확보) */
+  --accent-soft: #3bd9ac;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #161210; /* 따뜻한 다크 브라운 */
-    --foreground: #ece4d4;
-    --surface: #211b16;
-    --line: #372e25;
-    --muted: #9c9080;
-    --faint: #6b5f50;
+    --background: #0d0d0d; /* 딥 블랙 */
+    --foreground: #e9f0ec;
+    --surface: #161817;
+    --line: #272b29;
+    --muted: #93a29a;
+    --faint: #58645e;
+    --accent: #30f2ab; /* 네온 민트 */
+    --accent-soft: #3bd9ac;
   }
 }
 
@@ -29,8 +34,11 @@
   --color-line: var(--line);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
-  --color-accent: #f59e0b;
-  --color-accent-soft: #fbbf24;
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-plum: #bf69b1;
+  --color-ocean: #165f8c;
+  --color-mint: #30f2ab;
 }
 
 body {
@@ -42,15 +50,5 @@ body {
 }
 
 ::selection {
-  background: rgb(245 158 11 / 0.35);
-}
-
-/* 제목·포인트용 귀여운 서체 (주아체) */
-.font-cute {
-  font-family: var(--font-jua), "Apple SD Gothic Neo", sans-serif;
-}
-
-/* 문장(필사) 손글씨 서체 (개구체) */
-.quote-serif {
-  font-family: var(--font-gaegu), "Apple SD Gothic Neo", sans-serif;
+  background: rgb(48 242 171 / 0.35);
 }

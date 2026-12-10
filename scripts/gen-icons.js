@@ -30,7 +30,7 @@ const targets = [
       width: 512,
       height: 512,
       channels: 4,
-      background: "#18181b",
+      background: "#0D0D0D",
     },
   })
     .composite([{ input: inner, gravity: "center" }])

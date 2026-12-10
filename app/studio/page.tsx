@@ -124,10 +124,10 @@ function Studio() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <h1 className="font-cute text-2xl tracking-tight md:text-3xl">
+        <h1 className="font-bold text-2xl tracking-tight md:text-3xl">
           스튜디오
         </h1>
-        <div className="mt-2 h-1 w-12 rounded-full bg-accent" />
+        <div className="mt-2 h-1 w-16 rounded-full bg-gradient-to-r from-plum via-ocean to-mint" />
         <p className="mt-3 text-sm text-muted">
           모아둔 문장을 인스타그램 카드 문구로 엮어드립니다.
         </p>
@@ -171,7 +171,7 @@ function Studio() {
               onClick={() => setTone(t)}
               className={`rounded-full px-3.5 py-1.5 text-xs transition-colors ${
                 tone === t
-                  ? "bg-accent font-bold text-[#211a10]"
+                  ? "bg-accent font-bold text-background"
                   : "bg-foreground/5 text-muted hover:bg-foreground/10"
               }`}
             >
@@ -183,7 +183,7 @@ function Studio() {
         <button
           onClick={generate}
           disabled={generating || selected.length === 0}
-          className="rounded-xl bg-accent py-3.5 text-sm font-bold text-[#211a10] shadow-sm transition-opacity hover:opacity-90 disabled:opacity-35"
+          className="rounded-xl bg-accent py-3.5 text-sm font-bold text-background shadow-sm transition-opacity hover:opacity-90 disabled:opacity-35"
         >
           {generating
             ? "문구 만드는 중… (30초 정도 걸려요)"
@@ -214,10 +214,10 @@ function Studio() {
                       key={key}
                       className="flex flex-col rounded-2xl border border-line bg-surface p-6 shadow-sm"
                     >
-                      <p className="font-cute text-xl leading-snug">
+                      <p className="font-bold text-xl leading-snug">
                         {v.hook}
                       </p>
-                      <p className="quote-serif mt-4 text-[17px] leading-relaxed whitespace-pre-wrap text-foreground/85 italic">
+                      <p className="mt-4 text-[17px] leading-relaxed whitespace-pre-wrap text-foreground/85 italic">
                         &ldquo;{v.quote}&rdquo;
                       </p>
                       <p className="mt-2 text-xs text-muted">— {v.source}</p>
@@ -271,8 +271,8 @@ function Studio() {
                       key={`${ti}-${vi}`}
                       className="border-t border-line pt-4"
                     >
-                      <p className="quote-serif font-bold">{v.hook}</p>
-                      <p className="quote-serif mt-1 text-muted italic">
+                      <p className="font-bold">{v.hook}</p>
+                      <p className="mt-1 text-muted italic">
                         &ldquo;{v.quote}&rdquo; — {v.source}
                       </p>
                       <button

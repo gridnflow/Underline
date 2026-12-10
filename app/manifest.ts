@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "책에서 만난 문장을 모으고, 인스타그램 카드 문구로 만듭니다.",
     start_url: "/",
     display: "standalone",
-    background_color: "#141416",
-    theme_color: "#18181b",
+    background_color: "#0D0D0D",
+    theme_color: "#0D0D0D",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
